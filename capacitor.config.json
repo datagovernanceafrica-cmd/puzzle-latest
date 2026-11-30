@@ -1,0 +1,12 @@
+{
+  "appId": "org.datagovernanceafrica.safewords",
+  "appName": "Safe Words",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#10131b"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

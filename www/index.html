@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Safe Words</title>
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#1c2233;--mut:#667089;--line:#d8dcea;--acc:#4f46e5;--ok:#15803d;--okb:#dcfce7;--bad:#b91c1c;--badb:#fee2e2;--fx:#e6e8f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10131b;--card:#1a1f2c;--ink:#eef0f7;--mut:#99a2b8;--line:#2c3446;--ok:#4ade80;--okb:#12301f;--bad:#f87171;--badb:#3a1818;--fx:#262d40}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10131b;--card:#1a1f2c;--ink:#eef0f7;--mut:#99a2b8;--line:#2c3446;--ok:#4ade80;--okb:#12301f;--bad:#f87171;--badb:#3a1818;--fx:#262d40}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;justify-content:space-between;align-items:center}
+#lv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-weight:600}
+#dots{display:flex;gap:6px}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+#dots i.on{background:var(--ok)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.row{display:flex;gap:4px;justify-content:center;padding:8px;border:2px solid transparent;border-radius:14px}
+.row.on{border-color:var(--acc);background:var(--card)}
+.row i{font-style:normal;flex:1;max-width:38px;aspect-ratio:1;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-weight:700;font-size:18px}
+.row i.f{background:var(--fx)}
+.row.done i{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.row.bad i:not(.f){background:var(--badb);border-color:var(--bad);color:var(--bad)}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#panel{min-height:112px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+#panel p{margin:0}
+.bl{letter-spacing:2px;color:var(--acc);font-weight:700}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1;min-width:40%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btns .pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.gone{opacity:.3;text-decoration:line-through}
+#kb{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+#kb div{display:flex;gap:5px;justify-content:center}
+#kb button{flex:1;max-width:40px;height:44px;border-radius:8px;border:0;background:var(--card);box-shadow:0 1px 0 var(--line);font-weight:600}
+#kb button.w{max-width:56px}
+#kb button.hk{max-width:56px;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:2px}
+#kb button.hk small{font-size:10px;font-weight:600}
+.pulse{animation:pu 1s ease-in-out infinite}
+@keyframes pu{0%,100%{transform:scale(1);box-shadow:0 0 0 0 var(--acc)}50%{transform:scale(1.25);box-shadow:0 0 0 12px transparent}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;outline:3px solid var(--ink);outline-offset:2px}}
+.nd{color:var(--acc);font-weight:600;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.ov[hidden]{display:none}
+.sh{background:var(--card);width:100%;max-width:480px;max-height:80%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sh h3{margin:6px 0}
+header{gap:8px}
+.hl{display:flex;gap:8px;min-width:0}
+#lv{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mu[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#lb,#mu{flex:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 11px;font-weight:600}
+#dots{flex:none}
+#by{text-align:center;font-size:11px;color:var(--mut);padding:0 0 4px}
+.by{display:block;text-align:center;font-size:12px;color:var(--mut);margin-top:14px}
+.sh .mut{color:var(--mut);margin:4px 0 12px;font-size:14px}
+.sh input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.err{color:var(--bad);min-height:1.4em;margin:6px 0;font-size:14px}
+.lbh{display:flex;justify-content:space-between;align-items:center}
+#lbx{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:16px}
+#lbl{list-style:none;margin:0;padding:0}
+.lr{display:grid;grid-template-columns:2em minmax(0,1fr) 4.4em 4.6em;gap:6px;align-items:center;padding:9px 8px;border-radius:10px}
+.lr.hd{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.lr.me{background:var(--fx);font-weight:700}
+.lr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.g button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.g button.dn{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.g button.cur{background:var(--acc);border-color:var(--acc);color:#fff}
+.g button:disabled{opacity:.45;cursor:default}
+</style></head><body>
+<div id="app"><header><div class="hl"><button id="lv"></button><button id="lb" aria-label="Leaderboard">🏆</button><button id="mu" aria-label="Background music" aria-pressed="true">🎵</button></div><div id="dots"></div></header><main id="rows"></main><section id="panel"></section><div id="kb"></div><footer id="by">Developed by Data Governance Africa</footer></div>
+<div class="ov" id="sheet" hidden><div class="sh" id="sh" role="dialog" aria-modal="true" aria-label="Choose a level"></div></div>
+<div class="ov" id="win" hidden><div class="sh" style="text-align:center" role="dialog" aria-modal="true" aria-label="Level complete"><div style="font-size:48px">🎉</div><h2 id="wt"></h2><p id="wp" class="mut"></p><div class="btns"><button class="pri" id="nx">Next level</button></div></div></div>
+<div class="ov" id="lbs" hidden><div class="sh" role="dialog" aria-modal="true" aria-label="Leaderboard"><div class="lbh"><h3>Leaderboard</h3><button id="lbx" aria-label="Close">✕</button></div><p class="mut" id="lbme"></p><p class="mut" id="lbn"></p><div class="btns" style="margin-bottom:8px"><button id="uch" type="button">Change username</button></div><ol id="lbl"></ol><small class="by">Developed by Data Governance Africa</small></div></div>
+<div class="ov" id="un" hidden><form class="sh" id="uf" autocomplete="off" role="dialog" aria-modal="true" aria-label="Choose your username"><h2 style="margin:6px 0">Choose your username</h2><p class="mut">This is the name shown on the leaderboard. It must be unique, and you can change it later from the leaderboard.</p><label for="uin" class="mut" style="display:block;margin:0 0 6px">Username</label><input id="uin" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. SafeFox_254"><p class="mut" style="margin:6px 0 0">3 to 16 letters, numbers or underscores.</p><p class="err" id="uerr" role="alert"></p><div class="btns"><button class="pri" id="ubtn" type="submit">Save username</button><button id="ucx" type="button" hidden>Cancel</button></div><small class="by">Developed by Data Governance Africa</small></form></div>
+<script>
+const W=[
+{n:"Passwords",c:"#4f46e5",w:["STRONG|A password that is long and hard to guess is ___.","SECRET|Your password should always stay a ___.","UNIQUE|Use a ___ password for every account.","SHARE|Never ___ your password with friends.","PHRASE|A ___ of random words makes a great password.","MANAGER|An app that stores all your passwords is a password ___.","CHANGE|If an account gets hacked, ___ your password straight away.","CODE|A one-time ___ sent to your phone adds extra protection.","GUESS|A good password is hard for others to ___.","BIRTHDAY|Don’t use your ___ as a password.","LOCK|Put a screen ___ on your phone so nobody else can open it.","NAME|Your own ___ makes a weak password."]},
+{n:"Logging in",c:"#0f766e",w:["LOGIN|Typing your username and password to get into an account is a ___.","LOGOUT|Always ___ when you finish on a shared computer.","USERNAME|The name you pick to identify your account is your ___.","ACCOUNT|You need an ___ to use most apps and websites.","PROFILE|The page that shows your name and photo is your ___.","DEVICE|Lock every ___ you use, like a phone or tablet.","SHARED|Be careful typing passwords on a ___ computer.","REMEMBER|Don’t tick “___ me” on someone else’s device.","BROWSER|The app you use to visit websites is a web ___.","SCREEN|Don’t let others look at your ___ while you type a password.","OWNER|Only the account ___ should know the password.","ACCESS|A password controls who can get ___ to your account."]},
+{n:"Two-step safety",c:"#c2410c",w:["VERIFY|Two-step login asks you to ___ that it is really you.","STEP|Two-___ verification adds a second check after your password.","TEXT|A security code can arrive as a ___ message.","TOKEN|A small device or app that makes login codes is a security ___.","BACKUP|Save a ___ code in case you lose your phone.","EXTRA|Two-step login adds an ___ layer of protection.","ALERT|A login ___ tells you when someone signs in to your account.","RECOVER|If you forget your password, you can ___ your account.","EMAIL|Many accounts send a reset link to your ___.","SECOND|A ___ check, like a code, keeps hackers out even if they know your password.","LAYER|Each extra security step is another ___ of protection.","BLOCKED|A hacker is ___ when they can’t pass the second step."]},
+{n:"Hackers and breaches",c:"#7c3aed",w:["BREACH|When hackers steal data from a company, it is a data ___.","STOLEN|When someone takes your password without asking, it is ___.","LEAKED|A password that has been ___ online is no longer safe.","CRACK|Hackers try to ___ weak passwords with software.","ATTACK|A hacker trying to get into your account is making an ___.","THIEF|An identity ___ pretends to be you to cause harm.","SPYWARE|Software that secretly records what you type is called ___.","RESET|Use the “forgot password” link to ___ your password.","CHECK|___ if your email appears in a known data breach.","REUSED|A ___ password lets a hacker open many accounts at once.","HIJACK|When someone takes over your account, it is called a ___.","KEYLOGGER|A ___ secretly records every key you press."]},
+{n:"Phone locks",c:"#be185d",w:["PASSCODE|A number code that unlocks your phone is a ___.","FACE|Some phones unlock by scanning your ___.","PATTERN|Swiping dots in a shape to unlock your phone is a ___ lock.","AUTOLOCK|___ turns your screen lock on after you stop using your phone.","SIMPLE|Avoid a ___ PIN like 1234 or 0000.","DIGITS|A longer PIN with more ___ is harder to guess.","SHOULDER|Cover the keypad so nobody can see over your ___.","LOST|If your phone is ___, lock it remotely right away.","WIPE|You can ___ a lost phone from far away to protect your data.","THEFT|A locked phone makes a phone ___ much less harmful.","SECURE|A locked phone is more ___.","SMUDGE|Wipe your screen so a greasy ___ can’t show your pattern."]},
+{n:"Sharing and friends",c:"#0369a1",w:["FRIENDS|Even best ___ shouldn’t know your passwords.","TRUST|Passwords are not for sharing, even with people you ___.","BORROW|If a friend wants to ___ your login, say no.","PRANK|Someone who knows your password might play a ___ on you.","IMPOSTOR|Someone with your password can act as an ___.","GUARDIAN|Only a parent or ___ should help reset a child’s account.","NOTES|Don’t keep passwords in the ___ app on a shared phone.","STICKY|Never put your password on a ___ note on your monitor.","LEND|Never ___ your phone unlocked to someone you don’t know.","SAFER|Keeping your password private makes your account ___.","ASKED|If someone ___ for your password, don’t give it.","HELPER|A friendly “___” asking for your password is a trick."]},
+{n:"Sign-ups",c:"#15803d",w:["SIGNUP|Creating a new account on a website is called a ___.","FORM|Don’t fill in a ___ that asks for more details than needed.","LIMIT|___ the personal details you give when you sign up.","TERMS|Read the ___ and conditions before you agree.","CONSENT|A company needs your ___ before it uses your data.","OPTION|Choose the privacy ___ that shares the least.","UNTICK|You can ___ boxes that ask to send you marketing.","MARKETING|Ads and offers sent to you are called ___ emails.","REQUIRED|Only fill in fields marked ___.","ALIAS|You can use an ___ instead of your real name.","SPARE|Use a ___ email address for sign-ups.","ADULT|Ask an ___ before signing up for a new service."]},
+{n:"Public wifi",c:"#b45309",w:["PUBLIC|Be careful on ___ wifi in airports and malls.","NETWORK|Only join a wifi ___ you know and trust.","OPEN|An ___ wifi network has no password and is risky.","BANKING|Don’t do online ___ on public wifi.","CAFE|Free wifi at a ___ can be watched by strangers.","CELLULAR|Your mobile ___ data is safer than public wifi.","HOME|Use a strong password on your ___ wifi network.","ROUTER|Change the default password on your home ___.","DEFAULT|Never keep the ___ password that came with a device.","ENCRYPT|To ___ data scrambles it so others can’t read it.","PADLOCK|The ___ icon in a browser shows a secure connection.","HTTPS|A web address starting with ___ is more secure than HTTP."]},
+{n:"Device care",c:"#0e7490",w:["UPDATE|Installing the latest ___ fixes security holes.","ANTIVIRUS|An ___ app finds and removes harmful software.","SCAN|___ your device regularly for harmful software.","PATCH|A security ___ fixes a weakness in software.","OFFICIAL|Only install apps from an ___ app store.","COPY|Keep a ___ of your photos and files somewhere safe.","INSTALL|Only ___ apps you really need.","REMOVE|___ apps you no longer use.","SECURITY|Keep your ___ software up to date.","RESTART|___ your phone regularly so updates can finish.","AUTOMATIC|Turn on ___ updates so you never forget.","VERSION|Use the latest ___ of your apps."]},
+{n:"Identity",c:"#9f1239",w:["IDENTITY|Your name, birthday and ID numbers make up your ___.","REAL|Don’t use your ___ name as your gaming username.","NICKNAME|Use a ___ online instead of your full name.","AVATAR|A cartoon picture that stands for you online is an ___.","SELFIE|Think before posting a ___ that shows your school uniform.","ANSWERS|Security-question ___ shouldn’t be things others can find online.","VERIFIED|A ___ badge means the platform checked the account is real.","COPYCAT|A ___ account copies someone else’s name and photos.","NUMBERS|Never share ID ___ like a passport or school number online.","HONEST|Be ___ about your age when you sign up.","HANDLE|Your social media ___ is the name people see.","DETAILS|Keep your personal ___ private."]}];
+const bank=[];W.forEach(x=>x.w=x.w.map(s=>{const[a,c]=s.split("|");bank.push(a);return{a,c}}));
+const MAX=W.length*10;
+const FILL=["BOOKMARKS","BROADBAND","USERNAMES"];
+const $=id=>document.getElementById(id);
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+const shuf=(a,s)=>{const r=rng(s),b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+let L,words,act,tm,it,best=1;try{best=+localStorage.getItem("swb")||1}catch(e){}
+/* ---- player, scores and leaderboard (server side: api.php) ---- */
+const API="https://datagovernance.africa/privacy-puzzle/api.php"; // your cPanel server
+let chg=0,epoch=0,notice="",name="",tok="",lvp={},rows=[],lbState="load",ready=Promise.resolve(),pq=Promise.resolve();
+try{name=localStorage.getItem("swu")||"";tok=localStorage.getItem("swt")||"";epoch=+localStorage.getItem("swe")||0;lvp=JSON.parse(localStorage.getItem("swp")||"{}")||{}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleared=()=>{let n=0;while(lvp[n+1]>0)n++;return n};
+const total=()=>Object.values(lvp).reduce((s,v)=>s+v,0);
+function saveLv(){try{localStorage.setItem("swp",JSON.stringify(lvp))}catch(e){}}
+function saveId(){try{localStorage.setItem("swu",name);localStorage.setItem("swt",tok)}catch(e){}}
+async function api(a,body){
+ try{const r=await fetch(API+"?a="+a,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});return await r.json()}
+ catch(e){return{error:"network"}}}
+function wipeLocal(e,msg){lvp={};saveLv();epoch=e||0;best=1;notice=msg||"";try{localStorage.setItem("swe",epoch);localStorage.setItem("swb","1")}catch(x){}load(1);renderLb()}
+function gone(){name="";tok="";try{localStorage.removeItem("swu");localStorage.removeItem("swt")}catch(x){}wipeLocal(0,"Your account was removed. Choose a username to start again.");$("uerr").textContent=notice;$("un").hidden=false}
+function push(){if(!tok||!name)return pq;pq=pq.then(async()=>{const r=await api("score",{token:tok,lv:lvp,epoch});
+ if(r.error=="reset")wipeLocal(r.epoch,"Your scores were reset by the administrator. Start again from level 1.");
+ else if(r.error=="unknown")gone();
+ else if(r.ok&&r.epoch>epoch){epoch=r.epoch;try{localStorage.setItem("swe",epoch)}catch(x){}}}).then(loadLb).catch(()=>{});return pq}
+function merge(r){let ch=0;for(const k in(r.lv||{}))if(r.lv[k]>(lvp[k]||0)){lvp[k]=r.lv[k];ch=1}
+ if(ch)saveLv();const nb=Math.min(MAX,cleared()+1);if(nb>best){best=nb;try{localStorage.setItem("swb",best)}catch(e){}}}
+async function claim(n){
+ const r=tok?await api("rename",{token:tok,name:n}):await api("register",{name:n});
+ if(r.ok){name=r.name;if(r.token)tok=r.token;saveId();await push();return"ok"}
+ return r.error=="taken"?"taken":r.error=="rate"?"rate":"error"}
+async function loadLb(){const r=await api("top");if(r.rows){rows=r.rows;lbState="ok"}else lbState="err";renderLb()}
+function renderLb(){
+ $("uch").hidden=!name;
+ $("lbme").textContent=name?"Playing as @"+name+" · "+cleared()+" of "+MAX+" levels · "+total()+" points":"";
+ $("lbn").textContent=notice||(lbState=="err"?"The leaderboard could not be loaded. Check your connection.":"");
+ const me=String(name).toLowerCase();
+ $("lbl").innerHTML=rows.length?'<li class="lr hd"><span>#</span><span>Player</span><span>Levels</span><span>Points</span></li>'+rows.map((r,i)=>`<li class="lr ${String(r.name).toLowerCase()==me?"me":""}"><span>${i+1}</span><span class="nm">${esc(r.name)}</span><span>${+r.cleared||0}</span><span>${+r.pts||0}</span></li>`).join(""):`<li class="mut">${lbState=="load"?"Loading…":"No scores yet. Finish a level to be the first on the board."}</li>`}
+async function init(){
+ if(tok&&name){const r=await api("me",{token:tok});
+  if(r.ok){name=r.name;saveId();if((r.epoch||0)>epoch)wipeLocal(r.epoch,"Your scores were reset by the administrator. Start again from level 1.");merge(r);await push()}
+  else if(r.error=="unknown")gone()}
+ else if(name){const old=name,r=await claim(old);if(r=="taken"){name="";try{localStorage.removeItem("swu")}catch(e){}$("uerr").textContent="Your saved username “"+old+"” is already taken. Choose another."}}
+ loadLb()}
+$("uf").addEventListener("submit",async e=>{e.preventDefault();
+ const v=$("uin").value.trim(),er=$("uerr"),bt=$("ubtn");
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){er.textContent="Use 3 to 16 letters, numbers or underscores.";return}
+ bt.disabled=true;er.textContent="Checking…";await ready;
+ if(name&&!chg){$("un").hidden=true;bt.disabled=false;er.textContent="";return}
+ const r=await claim(v);bt.disabled=false;
+ if(r=="ok"){er.textContent="";$("un").hidden=true;chg=0;$("ucx").hidden=true;renderLb();arm()}
+ else er.textContent=r=="taken"?"“"+v+"” is already taken. Try another.":r=="rate"?"Too many new accounts from this network. Try again later.":"Could not reach the server. Check your connection and try again."});
+setInterval(()=>{if(!$("lbs").hidden)loadLb()},20000);
+
+function arm(){clearTimeout(it);const h=$("hk");if(!h)return;h.classList.remove("pulse");document.querySelectorAll(".nd").forEach(e=>e.remove());const x=words[act];if(x.done||x.m=="hint"||x.m=="wrong"||!$("sheet").hidden||!$("win").hidden||!$("lbs").hidden||!$("un").hidden)return;it=setTimeout(()=>{h.classList.add("pulse");$("panel").insertAdjacentHTML("beforeend","<p class=\"nd\">Stuck? Tap the 💡 Hint button.</p>")},20000)}
+function load(n){clearTimeout(tm);n=Math.min(n,best);L=n;try{localStorage.setItem("sw",n)}catch(e){}
+ const w=W[Math.floor((n-1)/10)],i=(n-1)%10;
+ document.documentElement.style.setProperty("--acc",w.c);
+ words=[0,1,2].map(j=>{const o=w.w[(i*5+j)%12],len=o.a.length,r=Math.max(1,Math.round(len*(.55-n*.0045)));
+  const f=new Set(shuf([...Array(len).keys()],n*31+j+1).slice(0,r)),t=[...o.a].map((ch,p)=>f.has(p)?ch:"");
+  const d=shuf(bank.concat(FILL).filter(x=>x.length==len&&x!=o.a),n*13+j+1).slice(0,3);
+  return{...o,f,t,d:shuf([o.a,...d],n*7+j+1),gone:[],m:"",done:false,sh:0,hint:0,p:0}});
+ act=0;$("win").hidden=true;$("sheet").hidden=true;draw()}
+function draw(){const w=W[Math.floor((L-1)/10)],x=words[act];
+ $("lv").textContent="Level "+L+" · "+w.n+" ▾";
+ $("dots").innerHTML=words.map(o=>`<i class="${o.done?"on":""}"></i>`).join("");
+ $("rows").innerHTML=words.map((o,k)=>`<div class="row ${k==act?"on":""} ${o.done?"done":""} ${o.m=="wrong"?"bad":""} ${o.sh?"shake":""}" data-k="${k}">${o.t.map((c,p)=>`<i class="${o.f.has(p)?"f":""}">${c}</i>`).join("")}</div>`).join("");
+ words.forEach(o=>o.sh=0);
+ let h;
+ if(x.done)h=`<p>✓ ${x.c.replace("___","<b>"+x.a+"</b>")}</p>`;
+ else{h=`<p>${x.c.replace("___","<span class=bl>_____</span>")}</p>`;
+  if(x.m=="wrong")h+=`<p><b>Not quite.</b> Want a hint?</p><div class="btns"><button data-a="no">Try again</button><button class="pri" data-a="yes">Show hint</button></div>`;
+  if(x.m=="hint")h+=`<div class="btns">${x.d.map(o=>`<button class="chip ${x.gone.includes(o)?"gone":""}" data-o="${o}">${o}</button>`).join("")}</div>`}
+ $("panel").innerHTML=h;arm()}
+function clr(x){x.t=[...x.a].map((c,i)=>x.f.has(i)?c:"");x.m=""}
+function press(ch){const x=words[act];if(x.done||x.m=="hint")return;
+ if(x.m=="wrong")clr(x);
+ if(ch=="⌫"){let q=x.t.length-1;for(;q>=0&&(x.f.has(q)||!x.t[q]);q--);if(q>=0)x.t[q]="";return draw()}
+ const p=x.t.findIndex(c=>!c);if(p<0)return;x.t[p]=ch;
+ if(x.t.every(Boolean)){if(x.t.join("")==x.a)return solve();x.m="wrong";x.sh=1}
+ draw()}
+function solve(){const x=words[act],k=act;x.t=[...x.a];x.done=true;x.m="";x.p=x.hint?5:10;draw();
+ tm=setTimeout(()=>{const n=words.findIndex(o=>!o.done);if(n<0)win();else if(act==k){act=n;draw()}},1700)}
+function win(){const pts=words.reduce((s,o)=>s+o.p,0)+10;const prev=lvp[L]||0;if(pts>prev)lvp[L]=pts;saveLv();notice="";
+ if(L<MAX&&L+1>best){best=L+1;try{localStorage.setItem("swb",best)}catch(e){}}
+ $("wt").textContent=L==MAX?"All "+MAX+" levels done!":"Level "+L+" complete!";$("wp").textContent=pts>prev?(prev?"Better! +"+(pts-prev)+" points":"+"+pts+" points")+" · "+total()+" total":"Great practice! Your best here is "+prev+" points · "+total()+" total";$("nx").textContent=L==MAX?"Play again":"Next level";$("win").hidden=false;push()}
+$("kb").innerHTML=["QWERTYUIOP","ASDFGHJKL","💡ZXCVBNM⌫"].map(r=>`<div>${[...r].map(c=>c=="💡"?`<button id="hk" class="hk" data-h="1" aria-label="Hint"><span>💡</span><small>Hint</small></button>`:`<button data-key="${c}" ${c=="⌫"?"class=w":""}>${c}</button>`).join("")}</div>`).join("");
+document.addEventListener("click",e=>{const t=e.target,x=words[act];let b;
+ if(b=t.closest("[data-k]")){act=+b.dataset.k;draw()}
+ else if(b=t.closest("[data-key]"))press(b.dataset.key);
+ else if(t.closest("[data-h]")){if(!x.done){clr(x);x.m="hint";x.hint=1;draw()}}
+ else if(b=t.closest("[data-a]")){if(b.dataset.a=="yes"){x.m="hint";x.hint=1}else clr(x);draw()}
+ else if(b=t.closest("[data-o]")){if(b.dataset.o==x.a)solve();else{x.gone.push(b.dataset.o);draw()}}
+ else if(t.closest("#lv")){$("sh").innerHTML=W.map((w,i)=>`<h3>${w.n}</h3><div class="g">${Array.from({length:10},(_,j)=>{const n=i*10+j+1;return`<button data-lv="${n}" class="${n==L?"cur":""} ${lvp[n]>0?"dn":""}" ${n>best?"disabled":""}>${n>best?"🔒":lvp[n]>0?n+" ✓":n}</button>`}).join("")}</div>`).join("");$("sheet").hidden=false}
+ else if(b=t.closest("[data-lv]"))load(+b.dataset.lv);
+ else if(t.closest("#nx"))load(L==MAX?1:L+1);
+  else if(t.closest("#mu")){mOn=!mOn;try{localStorage.setItem("swm",mOn?"1":"0")}catch(e){}$("mu").setAttribute("aria-pressed",mOn);mOn?mStart():mStop()}
+ else if(t.closest("#uch")){chg=1;$("lbs").hidden=true;$("uin").value=name;$("uerr").textContent="";$("ucx").hidden=false;$("un").hidden=false;$("uin").focus()}
+ else if(t.closest("#ucx")){chg=0;$("ucx").hidden=true;$("uerr").textContent="";$("un").hidden=true;arm()}
+ else if(t.closest("#lb")){renderLb();loadLb();$("lbs").hidden=false}
+ else if(t.closest("#lbx")||t.id=="lbs"){$("lbs").hidden=true}
+ else if(t.id=="sheet")$("sheet").hidden=true;arm()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){if(!$("lbs").hidden)$("lbs").hidden=true;else if(!$("sheet").hidden)$("sheet").hidden=true;else if(chg&&!$("un").hidden)$("ucx").click();return}
+ if(!$("sheet").hidden||!$("win").hidden||!$("lbs").hidden||!$("un").hidden||/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+ if(/^[a-z]$/i.test(e.key))press(e.key.toUpperCase());else if(e.key=="Backspace")press("⌫");arm()});
+/* ---- background music (generated, no audio files) ---- */
+let ac,mg,mt=0,mi=0,mOn=true;try{mOn=localStorage.getItem("swm")!="0"}catch(e){}
+const CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+const BS=[130.81,110,87.31,98],P=[523.25,587.33,659.25,784,880,1046.5];
+const ML=[[2,-1,3,2,-1,5,-1,3],[4,-1,5,4,-1,3,-1,2],[3,-1,4,3,-1,2,-1,0],[1,-1,2,3,-1,4,5,-1]];
+let nb;
+function note(f,t,d,v,ty){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.1)}
+function bell(f,t){note(f,t,1.1,.05,"sine");note(f*2.76,t,.3,.012,"sine")}
+function shake(t,v){if(!nb){nb=ac.createBuffer(1,Math.floor(ac.sampleRate*.1),ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type="highpass";f.frequency.value=6000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.08);s.connect(f);f.connect(g);g.connect(mg);s.start(t)}
+function tick(){if(!mt||ac.state!="running")return;const b=(mi>>3)%4,s=mi%8,t=ac.currentTime;
+ if(s==0||s==4)note(BS[b],t,.45,.1,"triangle");
+ if(s==2||s==6)CH[b].forEach(f=>note(f,t,.4,.025,"triangle"));
+ const m=ML[b][s];if(m>=0)bell(P[m],t);
+ shake(t,s%2?.03:.015);mi++}
+function mStart(){if(!mOn)return;try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();mg=ac.createGain();mg.connect(ac.destination)}
+ ac.resume();mg.gain.setTargetAtTime(.8,ac.currentTime,.3);if(!mt){mt=setInterval(tick,250);ac.resume().then(tick)}}catch(e){}}
+function mStop(){try{clearInterval(mt);mt=0;if(ac){mg.gain.setTargetAtTime(0,ac.currentTime,.2);setTimeout(()=>{if(!mt)ac.suspend()},800)}}catch(e){}}
+best=Math.max(best,Math.min(MAX,cleared()+1));
+$("mu").setAttribute("aria-pressed",mOn);
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(mOn&&!mt&&!document.hidden)mStart()}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(mt)mStop()}});
+let s=1;try{s=+localStorage.getItem("sw")||1}catch(e){}
+load(Math.min(MAX,s));
+if(!name){$("un").hidden=false;if(matchMedia("(pointer:fine)").matches)$("uin").focus()}
+ready=init().then(()=>{$("un").hidden=!!name;renderLb();arm()});
+</script>
+</body></html>
